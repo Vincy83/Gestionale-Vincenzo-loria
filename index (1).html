@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0066FF"/>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <title>Gestionale Vincenzo Loria</title>
+  <style>
+    :root {
+      --primary:#0066FF;
+      --bg:#f4f6fb;
+      --card:#ffffff;
+      --muted:#586174;
+      --soft:#eef2ff;
+      --danger:#b91c1c;
+    }
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);margin:0;padding:16px;color:#0f172a}
+    header{background:var(--primary);color:white;padding:18px 16px;text-align:center}
+    header h1{margin:0;font-size:18px;letter-spacing:.2px}
+    header .sub{opacity:.9;font-size:12px;margin-top:6px}
+    .wrap{max-width:760px;margin:0 auto;overflow:hidden;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.12);background:var(--card)}
+    .tabs{display:flex;gap:8px;padding:12px;background:#fff;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}
+    .tab{padding:10px 12px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;color:#111827;font-weight:800;font-size:13px;cursor:pointer}
+    .tab.active{background:var(--soft);border-color:#c7d2fe}
+    section{padding:14px 16px}
+    h2{font-size:15px;margin:18px 0 8px}
+    label{display:block;font-size:12px;font-weight:900;color:#0f172a;margin-top:10px}
+    input,select{width:100%;padding:11px;border-radius:12px;border:1px solid #d1d5db;margin-top:6px;font-size:14px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .btn{width:100%;padding:12px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:14px;font-weight:900;margin-top:12px;cursor:pointer}
+    .btn.secondary{background:#111827}
+    .btn.ghost{background:#fff;color:#111827;border:1px solid #e5e7eb}
+    .btn.danger{background:var(--danger)}
+    .card{background:var(--soft);padding:12px;border-radius:14px;margin-top:12px}
+    .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .kpi .box{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px}
+    .kpi .t{font-size:11px;color:var(--muted);font-weight:900}
+    .kpi .v{font-size:16px;font-weight:950;margin-top:4px}
+    .list{margin-top:10px}
+    .item{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px;margin-top:8px}
+    .item .top{display:flex;justify-content:space-between;gap:10px}
+    .pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#e0e7ff;color:#1e3a8a;font-weight:900;font-size:11px}
+    .muted{color:var(--muted);font-size:12px}
+    .footer{padding:14px 16px;border-top:1px solid #e5e7eb;display:flex;gap:10px;flex-wrap:wrap}
+    .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.35}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Gestionale Vincenzo Loria</h1>
+    <div class="sub">Prezzi • Guadagni • Storico • Report (offline)</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="calcola">Calcola</button>
+    <button class="tab" data-tab="storico">Storico</button>
+    <button class="tab" data-tab="report">Report</button>
+    <button class="tab" data-tab="backup">Backup</button>
+  </div>
+
+  <section id="tab-calcola">
+    <h2>Impostazioni fiscali</h2>
+    <div class="row">
+      <div>
+        <label>Tipo attività</label>
+        <select id="attivita">
+          <option value="0.40">Vendita (40%)</option>
+          <option value="0.67">Riparazione (67%)</option>
+        </select>
+      </div>
+      <div>
+        <label>Imposta sostitutiva (%)</label>
+        <input id="imposta" type="number" inputmode="decimal" value="5">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>INPS stimato (%)</label>
+        <input id="inps" type="number" inputmode="decimal" value="16">
+      </div>
+      <div>
+        <label>Arrotonda prezzo a</label>
+        <select id="round">
+          <option value="0">Nessuno</option>
+          <option value="1">€ 0,50</option>
+          <option value="2">€ 1</option>
+          <option value="5">€ 5</option>
+          <option value="10">€ 10</option>
+          <option value="99">Psicologico (…9,90 / …9,99)</option>
+        </select>
+      </div>
+    </div>
+
+    <h2>Calcolo prezzo consigliato</h2>
+    <div class="row">
+      <div>
+        <label>Costo (ricambi / acquisto) €</label>
+        <input id="costo" type="number" inputmode="decimal" value="40">
+      </div>
+      <div>
+        <label>Manodopera / Margine €</label>
+        <input id="margine" type="number" inputmode="decimal" value="30">
+      </div>
+    </div>
+    <button class="btn" id="btnDiretto">Calcola</button>
+    <div class="card" id="outDiretto" style="display:none"></div>
+
+    <h2>Calcolo inverso (quanto ti resta)</h2>
+    <label>Prezzo incassato €</label>
+    <input id="prezzo" type="number" inputmode="decimal" value="120">
+    <button class="btn secondary" id="btnInverso">Calcola netto</button>
+    <div class="card" id="outInverso" style="display:none"></div>
+
+    <h2>Salva lavoro nello storico</h2>
+    <div class="row">
+      <div>
+        <label>Descrizione</label>
+        <input id="desc" placeholder="Es: Cambio SSD + installazione">
+      </div>
+      <div>
+        <label>Cliente (opz.)</label>
+        <input id="cliente" placeholder="Es: Mario">
+      </div>
+    </div>
+    <button class="btn ghost" id="btnSalva">Salva lavoro</button>
+    <div class="hint">Suggerimento: per lavori rapidi, scrivi solo la descrizione e premi “Salva lavoro”.</div>
+  </section>
+
+  <section id="tab-storico" style="display:none">
+    <h2>Storico lavori</h2>
+    <div class="kpi">
+      <div class="box"><div class="t">Lavori salvati</div><div class="v" id="kpiCount">0</div></div>
+      <div class="box"><div class="t">Incassato totale</div><div class="v" id="kpiTot">€ 0,00</div></div>
+    </div>
+    <div class="list" id="lista"></div>
+    <button class="btn danger" id="btnSvuota">Svuota storico</button>
+    <div class="hint">Lo storico resta sul telefono (offline). Puoi fare backup dalla scheda “Backup”.</div>
+  </section>
+
+  <section id="tab-report" style="display:none">
+    <h2>Report mensile / annuale</h2>
+    <div class="row3">
+      <div>
+        <label>Anno</label>
+        <input id="repAnno" type="number" value="2026">
+      </div>
+      <div>
+        <label>Mese (1-12)</label>
+        <input id="repMese" type="number" value="1">
+      </div>
+      <div>
+        <label>Modalità</label>
+        <select id="repMode">
+          <option value="mese">Mensile</option>
+          <option value="anno">Annuale</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="btnReport">Genera report</button>
+    <div class="card" id="outReport" style="display:none"></div>
+    <div class="hint">Il report usa le tue impostazioni (coefficiente, imposta, INPS) per stimare il netto.</div>
+  </section>
+
+  <section id="tab-backup" style="display:none">
+    <h2>Backup / Ripristino</h2>
+    <button class="btn" id="btnExport">Esporta dati (JSON)</button>
+    <label>Importa dati (JSON)</label>
+    <input id="fileImport" type="file" accept="application/json">
+    <button class="btn ghost" id="btnImport">Importa</button>
+    <div class="card" id="outBackup" style="display:none"></div>
+    <div class="hint mono">Tip: salva il file di backup su Google Drive/WhatsApp per non perdere lo storico.</div>
+
+    <h2>Installazione come App</h2>
+    <div class="card">
+      <div><b>Metodo rapido:</b> apri questa pagina in Chrome → ⋮ → “Aggiungi a schermata Home”.</div>
+      <div class="muted" style="margin-top:8px">Per l’APK installabile: vedi README nel pacchetto.</div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <button class="btn ghost" id="btnInstall" style="display:none">Installa App</button>
+  </div>
+</div>
+
+<script>
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('btnInstall').style.display = 'block';
+  });
+  document.getElementById('btnInstall').addEventListener('click', async () => {
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('btnInstall').style.display = 'none';
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+
+  const tabs = document.querySelectorAll('.tab');
+  const sections = {
+    calcola: document.getElementById('tab-calcola'),
+    storico: document.getElementById('tab-storico'),
+    report: document.getElementById('tab-report'),
+    backup: document.getElementById('tab-backup')
+  };
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    Object.values(sections).forEach(s => s.style.display = 'none');
+    sections[t.dataset.tab].style.display = 'block';
+    render();
+  }));
+
+  const KEY = 'gvl_lavori_v1';
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
+  }
+  function save(arr) {
+    localStorage.setItem(KEY, JSON.stringify(arr));
+  }
+  let lavori = load();
+
+  const euro = (n) => (new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR'})).format(n);
+  const num = (id) => parseFloat(document.getElementById(id).value || '0');
+  function fiscalParams() {
+    const coeff = parseFloat(document.getElementById('attivita').value);
+    const imposta = num('imposta')/100;
+    const inps = num('inps')/100;
+    return {coeff, imposta, inps};
+  }
+  function taxesOn(amount) {
+    const {coeff, imposta, inps} = fiscalParams();
+    return (amount * coeff * imposta) + (amount * inps);
+  }
+  function applyRounding(value) {
+    const r = document.getElementById('round').value;
+    const v = value;
+    if (r === '0') return v;
+    if (r === '99') {
+      const base = Math.floor(v);
+      const dec = v - base;
+      return base + (dec < 0.95 ? 0.90 : 0.99);
+    }
+    const step = parseFloat(r);
+    return Math.round(v/step)*step;
+  }
+
+  document.getElementById('btnDiretto').addEventListener('click', () => {
+    const costo = num('costo');
+    const margine = num('margine');
+    const base = costo + margine;
+    const tasse = taxesOn(base);
+    let finale = base + tasse;
+    finale = applyRounding(finale);
+    const netto = finale - costo - tasse;
+
+    const out = document.getElementById('outDiretto');
+    out.style.display = 'block';
+    out.innerHTML = `
+      <div class="kpi">
+        <div class="box"><div class="t">Prezzo consigliato</div><div class="v">${euro(finale)}</div></div>
+        <div class="box"><div class="t">Tasse stimate</div><div class="v">${euro(tasse)}</div></div>
+      </div>
+      <div style="margin-top:10px" class="muted">Base (costo+margine): <b>${euro(base)}</b><br>Guadagno netto reale (stima): <b>${euro(netto)}</b></div>
+    `;
+  });
+
+  document.getElementById('btnInverso').addEventListener('click', () => {
+    const prezzo = num('prezzo');
+    const tasse = taxesOn(prezzo);
+    const netto = prezzo - tasse;
+
+    const out = document.getElementById('outInverso');
+    out.style.display = 'block';
+    out.innerHTML = `
+      <div class="kpi">
+        <div class="box"><div class="t">Tasse stimate</div><div class="v">${euro(tasse)}</div></div>
+        <div class="box"><div class="t">Ti resta (netto)</div><div class="v">${euro(netto)}</div></div>
+      </div>
+      <div style="margin-top:10px" class="muted">Stima basata su coefficiente+imposta+INPS impostati.</div>
+    `;
+  });
+
+  document.getElementById('btnSalva').addEventListener('click', () => {
+    const desc = (document.getElementById('desc').value || '').trim();
+    const cliente = (document.getElementById('cliente').value || '').trim();
+    const costo = num('costo');
+    const margine = num('margine');
+    const base = costo + margine;
+    const tasse = taxesOn(base);
+    const ts = new Date().toISOString();
+    const prezzoSug = base + tasse;
+
+    lavori.unshift({ts, desc, cliente, attivita: document.getElementById('attivita').selectedOptions[0].text, costo, margine, base, tasse, prezzoSug});
+    save(lavori);
+
+    document.getElementById('desc').value = '';
+    document.getElementById('cliente').value = '';
+    alert('Lavoro salvato ✅');
+    render();
+  });
+
+  document.getElementById('btnSvuota').addEventListener('click', () => {
+    if (!confirm('Svuotare tutto lo storico?')) return;
+    lavori = [];
+    save(lavori);
+    render();
+  });
+
+  document.getElementById('btnReport').addEventListener('click', () => {
+    const mode = document.getElementById('repMode').value;
+    const y = parseInt(document.getElementById('repAnno').value || '0', 10);
+    const m = parseInt(document.getElementById('repMese').value || '0', 10);
+
+    const filtered = lavori.filter(x => {
+      const d = new Date(x.ts);
+      const yy = d.getFullYear();
+      const mm = d.getMonth()+1;
+      if (mode === 'anno') return yy === y;
+      return yy === y && mm === m;
+    });
+
+    const incasso = filtered.reduce((a,b)=>a + (b.prezzoSug || 0), 0);
+    const tasse = filtered.reduce((a,b)=>a + (b.tasse || 0), 0);
+    const costi = filtered.reduce((a,b)=>a + (b.costo || 0), 0);
+    const netto = incasso - tasse - costi;
+
+    const out = document.getElementById('outReport');
+    out.style.display='block';
+    out.innerHTML = `
+      <div class="kpi">
+        <div class="box"><div class="t">Lavori</div><div class="v">${filtered.length}</div></div>
+        <div class="box"><div class="t">Incasso stimato</div><div class="v">${euro(incasso)}</div></div>
+        <div class="box"><div class="t">Tasse stimate</div><div class="v">${euro(tasse)}</div></div>
+        <div class="box"><div class="t">Netto stimato</div><div class="v">${euro(netto)}</div></div>
+      </div>
+      <div style="margin-top:10px" class="muted">Nota: stima basata sui lavori salvati e sulle percentuali impostate.</div>
+    `;
+  });
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({version:1, lavori}, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'backup-gestionale-vincenzo-loria.json';
+    a.click();
+    URL.revokeObjectURL(url);
+
+    const out = document.getElementById('outBackup');
+    out.style.display='block';
+    out.innerHTML = 'Backup esportato ✅ (controlla i Download).';
+  });
+
+  document.getElementById('btnImport').addEventListener('click', async () => {
+    const file = document.getElementById('fileImport').files[0];
+    if (!file) return alert('Seleziona un file JSON prima.');
+    const txt = await file.text();
+    try {
+      const obj = JSON.parse(txt);
+      if (!obj || !Array.isArray(obj.lavori)) throw new Error('Formato non valido');
+      lavori = obj.lavori;
+      save(lavori);
+      render();
+      const out = document.getElementById('outBackup');
+      out.style.display='block';
+      out.innerHTML = 'Backup importato ✅';
+    } catch(e) {
+      alert('File non valido: ' + e.message);
+    }
+  });
+
+  function render() {
+    const tot = lavori.reduce((a,b)=>a + (b.prezzoSug || 0), 0);
+    document.getElementById('kpiCount').textContent = lavori.length;
+    document.getElementById('kpiTot').textContent = euro(tot);
+
+    const lista = document.getElementById('lista');
+    if (lavori.length === 0) {
+      lista.innerHTML = '<div class="muted">Nessun lavoro salvato. Vai su “Calcola” e salva il primo lavoro.</div>';
+      return;
+    }
+    lista.innerHTML = lavori.slice(0,200).map((x, i) => {
+      const d = new Date(x.ts);
+      const when = d.toLocaleString('it-IT');
+      return `
+        <div class="item">
+          <div class="top">
+            <div>
+              <div style="font-weight:950">${x.desc ? x.desc : ('Lavoro ' + (i+1))}</div>
+              <div class="muted">${x.cliente ? ('Cliente: ' + x.cliente + ' • ') : ''}${when}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="pill">${x.attivita || ''}</div>
+              <div style="font-weight:950;margin-top:6px">${euro(x.prezzoSug || 0)}</div>
+            </div>
+          </div>
+          <div class="muted" style="margin-top:8px">Costo: ${euro(x.costo||0)} • Margine: ${euro(x.margine||0)} • Tasse: ${euro(x.tasse||0)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+  render();
+</script>
+</body>
+</html>
